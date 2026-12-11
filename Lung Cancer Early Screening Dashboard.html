@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lung Cancer Early Screening Dashboard</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef2f5;--card:#fff;--ink:#14212b;--muted:#5d6c78;--line:#dce4ea;--pos:#b3261e;--neg:#0f766e;--navy:#1d3557;--amber:#c97a00;--track:#e6ecf0;--hd:#14212b;--hdink:#fff;--note:#fff6e0;--noteb:#f2d9a0;--notei:#6b4700;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e161c;--card:#16222b;--ink:#e6edf2;--muted:#93a3af;--line:#26343f;--pos:#ef6b61;--neg:#3cc2b1;--navy:#7fa6d9;--amber:#f0a73a;--track:#223039;--hd:#0a1015;--note:#2a2210;--noteb:#4d3e17;--notei:#e8cd8a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e161c;--card:#16222b;--ink:#e6edf2;--muted:#93a3af;--line:#26343f;--pos:#ef6b61;--neg:#3cc2b1;--navy:#7fa6d9;--amber:#f0a73a;--track:#223039;--hd:#0a1015;--note:#2a2210;--noteb:#4d3e17;--notei:#e8cd8a;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--hd);color:var(--hdink);padding:22px 16px}
+.wrap,main{max-width:1050px;margin:auto}
+h1{font-size:clamp(21px,5vw,32px);margin:0 0 6px;line-height:1.15;letter-spacing:-.01em}
+header p{margin:0;color:#b9c6d0;font-size:14px}
+main{padding:14px}
+.note{background:var(--note);border:1px solid var(--noteb);color:var(--notei);border-radius:10px;padding:11px 13px;margin-bottom:14px;font-size:13.5px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.kl{color:var(--muted);font-size:13px}.kv{font-size:clamp(21px,4vw,29px);font-weight:750;margin-top:3px;font-variant-numeric:tabular-nums}.ks{color:var(--muted);font-size:12px;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card h2{font-size:16.5px;margin:0 0 4px}.sub{color:var(--muted);font-size:12.5px;margin-bottom:12px}
+.wide{grid-column:1/-1}
+.row{display:grid;grid-template-columns:104px 1fr 48px;gap:8px;align-items:center;margin:9px 0;font-size:13px}
+.tr{height:12px;background:var(--track);border-radius:99px;overflow:hidden}.fl{height:100%;border-radius:99px}
+.v{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
+th,td{text-align:left;padding:8px 7px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{color:var(--muted);font-weight:600}
+tr.best td{font-weight:700}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--card)}
+input[type=range]{width:100%;accent-color:var(--amber)}
+.tau{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.tau b{font-size:22px}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px;font-size:13px;text-align:center;max-width:360px}
+.cm div{padding:12px 4px;border-radius:6px}.cm .h{color:var(--muted);padding:4px;font-size:12px}
+.ok{background:color-mix(in srgb,var(--neg) 22%,var(--card))}.bad{background:color-mix(in srgb,var(--pos) 22%,var(--card))}.cm b{font-size:20px;display:block}
+.ins{display:grid;gap:9px}.ins div{background:var(--bg);border-radius:8px;padding:10px 12px;font-size:14px}
+svg text{fill:var(--muted);font-size:11px;font-family:inherit}
+footer{color:var(--muted);font-size:12px;padding:16px 2px}
+@media(max-width:650px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}main{padding:12px}.card{padding:14px}.row{grid-template-columns:96px 1fr 44px}}
+</style></head><body>
+<header><div class="wrap"><h1>Lung Cancer Early Screening &amp; Risk Stratification</h1>
+<p>Analytics dashboard · Data Analytics (CSE431A) · Kaggle Lung Cancer Survey Cohort</p></div></header>
+<main>
+<div class="note"><b>Source of figures:</b> every number here is taken from the Part B report (N = 276 after removing 33 duplicates from 309 rows). It is a results dashboard, not a live recomputation from the raw CSV.</div>
+
+<section class="kpis">
+<div class="card"><div class="kl">Clean cohort</div><div class="kv">276</div><div class="ks">309 raw − 33 duplicates</div></div>
+<div class="card"><div class="kl">Lung cancer positive</div><div class="kv">86.2%</div><div class="ks">238 YES · 38 NO (6.26 : 1)</div></div>
+<div class="card"><div class="kl">Best CV ROC-AUC</div><div class="kv">0.964</div><div class="ks">Random Forest, ±0.033</div></div>
+<div class="card"><div class="kl">Symptom burden</div><div class="kv">6.13 vs 2.82</div><div class="ks">YES vs NO · p = 1.34e-18</div></div>
+</section>
+
+<section class="grid">
+<div class="card"><h2>Cancer prevalence by symptom burden</h2><div class="sub">Share of patients with LUNG_CANCER = YES in each tier</div><div id="tiers"></div></div>
+
+<div class="card"><h2>Top risk factors (odds ratio)</h2><div class="sub">Point estimate with 95% CI, log scale; dashed line = no effect (OR 1)</div><div id="forest"></div></div>
+
+<div class="card"><h2>Random Forest feature importance</h2><div class="sub">Gini impurity reduction, top 10 features</div><div id="gini"></div></div>
+
+<div class="card"><h2>Age vs symptom burden</h2><div class="sub">Age does not separate the groups; symptom count does</div>
+<table style="min-width:0"><thead><tr><th>Measure</th><th>YES</th><th>NO</th></tr></thead><tbody>
+<tr><td>Age, mean (SD)</td><td>62.88 (8.94)</td><td>63.05 (9.32)</td></tr>
+<tr><td>Age, median</td><td>63.0</td><td>65.0</td></tr>
+<tr><td>Burden, mean (SD)</td><td>6.13 (1.48)</td><td>2.82 (1.37)</td></tr>
+<tr><td>Burden, median</td><td>6.0</td><td>2.5</td></tr></tbody></table>
+<p class="sub" style="margin:10px 0 0">Mann-Whitney: age p = 0.7105 (not significant); burden p = 1.34e-18.</p></div>
+
+<div class="card wide"><h2>Threshold explorer</h2><div class="sub">Hold-out test set (n = 56: 48 positive, 8 negative). Move the cutoff to see the sensitivity–specificity trade-off.</div>
+<div class="tau"><span>Probability cutoff τ</span><b id="tauV">0.45</b></div>
+<input id="tau" type="range" min="0" max="6" step="1" value="2" aria-label="Probability cutoff">
+<div id="thr" style="margin-top:14px"></div>
+<div class="scroll"><svg id="thrChart" viewBox="0 0 640 220" width="100%" role="img" aria-label="Recall, specificity and F1 across thresholds"></svg></div></div>
+
+<div class="card wide"><h2>Model comparison</h2><div class="sub">10-fold stratified CV (N = 276) and hold-out test results for five classifiers</div>
+<div class="tabs" id="sortTabs"></div>
+<div class="scroll"><table><thead><tr><th>Classifier</th><th>CV acc</th><th>CV recall</th><th>CV F1</th><th>CV AUC</th><th>Test spec.</th><th>Test AUC</th><th>Brier</th></tr></thead><tbody id="models"></tbody></table></div></div>
+
+<div class="card"><h2>Hold-out confusion matrix</h2><div class="sub">Balanced Logistic Regression, τ = 0.5</div>
+<div class="cm"><div class="h"></div><div class="h">Pred NO</div><div class="h">Pred YES</div>
+<div class="h">Actual NO</div><div class="ok"><b>7</b>TN</div><div class="bad"><b>1</b>FP</div>
+<div class="h">Actual YES</div><div class="bad"><b>7</b>FN</div><div class="ok"><b>41</b>TP</div></div>
+<p class="sub" style="margin:10px 0 0">Specificity 87.5% · precision 97.6% · recall 85.4%</p></div>
+
+<div class="card"><h2>Outlier &amp; sensitivity checks</h2><div class="sub">Does the result survive removing odd records?</div>
+<div class="ins">
+<div><b>Tukey IQR on age:</b> fences 39–87. Two patients fall below (LC-180, age 21; LC-181, age 38), both high symptom burden (7/10) and kept.</div>
+<div><b>Isolation Forest:</b> 14 anomalies (5.07%). Removing them moves CV AUC from 0.9569 to 0.9427 (−0.0142).</div>
+<div><b>Regularisation sweep:</b> C from 0.01 to 10 keeps CV AUC between 0.9496 and 0.9601.</div></div></div>
+
+<div class="card wide"><h2>What the analysis says</h2><div class="ins">
+<div><b>Count symptoms, not age.</b> Prevalence climbs from 27.0% (0–3 symptoms) to 99.4% (6–10) while age shows no link (r = −0.01).</div>
+<div><b>Strongest signals:</b> wheezing and alcohol consumption lead on both odds ratio and Gini importance. Smoking (p = 0.19) and gender (p = 0.44) are not significant here.</div>
+<div><b>Pick the model by the job.</b> Random Forest gives 100% CV recall for screening, but only 25% hold-out specificity. Logistic Regression is the better triage balance with interpretable odds.</div>
+<div><b>Limits:</b> only 38 negatives (8 in the test set, so one error moves specificity by 12.5 points). 86% prevalence means a symptom-enriched registry; recalibrate before general primary-care use.</div></div></div>
+</section>
+<footer>Results reported from the course case study (Random Forest, SVM-RBF, Logistic Regression, Gradient Boosting, KNN k = 7). Not for clinical use.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+// risk tiers
+$('tiers').innerHTML=[['Low (0–3)',27.0],['Moderate (4–5)',87.0],['High (6–10)',99.4]].map(([n,v])=>`<div class="row"><span>${n}</span><div class="tr"><div class="fl" style="width:${v}%;background:var(--pos)"></div></div><span class="v">${v}%</span></div>`).join('');
+// gini
+const G=[['Alcohol',16.6],['Wheezing',15.8],['Age',11.3],['Anxiety',7.1],['Swallowing',6.8],['Yellow fingers',6.7],['Chest pain',6.0],['Peer pressure',5.1],['Allergy',4.9],['Coughing',4.3]];
+$('gini').innerHTML=G.map(([n,v])=>`<div class="row"><span>${n}</span><div class="tr"><div class="fl" style="width:${v/16.6*100}%;background:var(--navy)"></div></div><span class="v">${v}%</span></div>`).join('');
+// forest plot (log x)
+const F=[['Wheezing',9.15,3.58,23.39],['Alcohol',8.20,3.40,19.82],['Swallowing',5.69,2.46,13.14],['Allergy',5.31,2.30,12.27],['Coughing',4.51,2.08,9.79],['Yellow fingers',4.17,2.04,8.52],['Anxiety',4.01,1.89,8.51]];
+(()=>{const W=420,L=92,R=14,rh=30,H=F.length*rh+34,lo=Math.log(1),hi=Math.log(25);
+const x=v=>L+(Math.log(v)-lo)/(hi-lo)*(W-L-R);
+let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Odds ratio forest plot">`;
+[1,2,5,10,25].forEach(t=>{s+=`<text x="${x(t)}" y="${H-6}" text-anchor="middle">${t}</text><line x1="${x(t)}" x2="${x(t)}" y1="4" y2="${H-20}" stroke="var(--line)"/>`});
+s+=`<line x1="${x(1)}" x2="${x(1)}" y1="4" y2="${H-20}" stroke="var(--pos)" stroke-dasharray="4 3"/>`;
+F.forEach(([n,o,a,b],i)=>{const y=18+i*rh;s+=`<text x="${L-8}" y="${y+4}" text-anchor="end">${n}</text><line x1="${x(a)}" x2="${x(b)}" y1="${y}" y2="${y}" stroke="var(--neg)" stroke-width="2"/><line x1="${x(a)}" x2="${x(a)}" y1="${y-5}" y2="${y+5}" stroke="var(--neg)" stroke-width="2"/><line x1="${x(b)}" x2="${x(b)}" y1="${y-5}" y2="${y+5}" stroke="var(--neg)" stroke-width="2"/><circle cx="${x(o)}" cy="${y}" r="4.5" fill="var(--navy)"/><title>${n}: OR ${o} (${a}–${b})</title>`});
+$('forest').innerHTML=s+'</svg>'})();
+// threshold explorer
+const T=[[.25,87.50,89.58,75.00,95.56,92.47,5,2],[.35,85.71,87.50,75.00,95.45,91.30,6,2],[.45,87.50,87.50,87.50,97.67,92.31,6,1],[.50,85.71,85.42,87.50,97.62,91.11,7,1],[.60,85.71,85.42,87.50,97.62,91.11,7,1],[.70,82.14,81.25,87.50,97.50,88.64,9,1],[.80,78.57,77.08,87.50,97.37,86.05,11,1]];
+function thr(i){const t=T[i];$('tauV').textContent=t[0].toFixed(2);
+const m=[['Recall',t[2],'var(--pos)'],['Specificity',t[3],'var(--neg)'],['Precision',t[4],'var(--navy)'],['F1',t[5],'var(--amber)'],['Accuracy',t[1],'var(--muted)']];
+$('thr').innerHTML=m.map(([n,v,c])=>`<div class="row"><span>${n}</span><div class="tr"><div class="fl" style="width:${v}%;background:${c}"></div></div><span class="v">${v.toFixed(1)}%</span></div>`).join('')+`<p class="sub">Missed cancers (FN): <b>${t[6]}</b> · false alarms (FP): <b>${t[7]}</b></p>`;
+draw(i)}
+function draw(sel){const W=640,H=220,L=36,R=12,tp=10,bt=26;const px=i=>L+i/(T.length-1)*(W-L-R),py=v=>tp+(100-v)/(100-70)*(H-tp-bt);
+let s='';[70,80,90,100].forEach(g=>{s+=`<line x1="${L}" x2="${W-R}" y1="${py(g)}" y2="${py(g)}" stroke="var(--line)"/><text x="${L-6}" y="${py(g)+4}" text-anchor="end">${g}</text>`});
+T.forEach((t,i)=>{s+=`<text x="${px(i)}" y="${H-8}" text-anchor="middle">${t[0].toFixed(2)}</text>`});
+[[2,'var(--pos)'],[3,'var(--neg)'],[5,'var(--amber)']].forEach(([k,c])=>{s+=`<polyline fill="none" stroke="${c}" stroke-width="2.2" points="${T.map((t,i)=>px(i)+','+py(t[k])).join(' ')}"/>`+T.map((t,i)=>`<circle cx="${px(i)}" cy="${py(t[k])}" r="${i==sel?5:2.5}" fill="${c}"/>`).join('')});
+s+=`<line x1="${px(sel)}" x2="${px(sel)}" y1="${tp}" y2="${H-bt}" stroke="var(--ink)" stroke-dasharray="4 3" opacity=".5"/>`;
+s+=`<text x="${L+4}" y="${tp+10}" style="fill:var(--pos)">Recall</text><text x="${L+52}" y="${tp+10}" style="fill:var(--neg)">Specificity</text><text x="${L+120}" y="${tp+10}" style="fill:var(--amber)">F1</text>`;
+$('thrChart').innerHTML=s}
+$('tau').addEventListener('input',e=>thr(+e.target.value));thr(2);
+// models
+const M=[['Logistic Regression',91.35,92.46,94.79,.957,87.5,.938,.107],['SVM (RBF)',92.04,94.96,95.36,.953,75.0,.945,.061],['Random Forest',94.21,100,96.77,.964,25.0,.917,.081],['Gradient Boosting',93.12,98.32,96.09,.947,62.5,.906,.079],['KNN (k=7)',92.39,97.07,95.65,.945,62.5,.919,.072]];
+const cols=[['CV AUC',4],['CV recall',2],['Test spec.',5],['Test AUC',6],['Brier',7]];let cur=4;
+function models(){const best=M.reduce((a,b)=>(cur==7?b[cur]<a[cur]:b[cur]>a[cur])?b:a);
+$('models').innerHTML=M.map(r=>`<tr class="${r===best?'best':''}"><td>${r[0]}</td><td>${r[1].toFixed(2)}%</td><td>${r[2].toFixed(2)}%</td><td>${r[3].toFixed(2)}%</td><td>${r[4].toFixed(3)}</td><td>${r[5].toFixed(1)}%</td><td>${r[6].toFixed(3)}</td><td>${r[7].toFixed(3)}</td></tr>`).join('');
+$('sortTabs').innerHTML='<span class="kl" style="align-self:center">Highlight best by</span>'+cols.map(([n,k])=>`<button aria-pressed="${k==cur}" data-k="${k}">${n}</button>`).join('');
+$('sortTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=+b.dataset.k;models()})}
+models();
+</script></body></html>
